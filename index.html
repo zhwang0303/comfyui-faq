@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ComfyUI 整合包常见问题与插件手册</title>
+<style>
+    :root {
+        --bg: #0d1117;
+        --bg2: #161b22;
+        --bg3: #21262d;
+        --border: #30363d;
+        --text: #e6edf3;
+        --text2: #8b949e;
+        --accent: #58a6ff;
+        --accent2: #f78166;
+        --green: #3fb950;
+        --yellow: #d2991d;
+        --purple: #a371f7;
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.7;
+        display: flex;
+    }
+
+    /* ====== 侧边栏 ====== */
+    .sidebar {
+        position: fixed;
+        left: 0; top: 0; bottom: 0;
+        width: 260px;
+        background: var(--bg2);
+        border-right: 1px solid var(--border);
+        overflow-y: auto;
+        padding: 1.5rem 0;
+        z-index: 10;
+    }
+
+    .sidebar h2 {
+        font-size: 1rem;
+        padding: 0 1.2rem;
+        margin-bottom: 1rem;
+        color: var(--accent);
+    }
+
+    .sidebar nav a {
+        display: block;
+        padding: 0.45rem 1.2rem;
+        color: var(--text2);
+        text-decoration: none;
+        font-size: 0.85rem;
+        transition: all 0.15s;
+        border-left: 2px solid transparent;
+    }
+
+    .sidebar nav a:hover,
+    .sidebar nav a.active {
+        color: var(--text);
+        background: rgba(88,166,255,0.06);
+        border-left-color: var(--accent);
+    }
+
+    .sidebar .sub { padding-left: 2.2rem; font-size: 0.8rem; }
+
+    /* ====== 主内容 ====== */
+    .main {
+        margin-left: 260px;
+        flex: 1;
+        max-width: 1100px;
+        padding: 2rem 3rem 6rem;
+    }
+
+    h1 {
+        font-size: 2rem;
+        margin-bottom: 0.3rem;
+        background: linear-gradient(135deg, var(--accent), var(--purple));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle { color: var(--text2); margin-bottom: 2.5rem; }
+
+    h2 {
+        font-size: 1.35rem;
+        margin: 2.5rem 0 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 1px solid var(--border);
+        color: var(--accent);
+    }
+
+    h3 {
+        font-size: 1.05rem;
+        margin: 1.4rem 0 0.6rem;
+        color: var(--yellow);
+    }
+
+    /* ====== 卡片 ====== */
+    .card {
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 1.2rem 1.5rem;
+        margin: 1rem 0;
+    }
+
+    .card.warn {
+        border-left: 3px solid var(--accent2);
+    }
+
+    .card.tip {
+        border-left: 3px solid var(--green);
+    }
+
+    .card.info {
+        border-left: 3px solid var(--accent);
+    }
+
+    /* ====== 快捷键表格 ====== */
+    .kbd {
+        display: inline-block;
+        background: var(--bg3);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        padding: 0.15rem 0.5rem;
+        font-family: 'Cascadia Code', 'Fira Code', monospace;
+        font-size: 0.82rem;
+        color: var(--accent);
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0.8rem 0;
+    }
+
+    th, td {
+        padding: 0.55rem 0.8rem;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+    }
+
+    th {
+        color: var(--text2);
+        font-weight: 600;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    td code {
+        background: var(--bg3);
+        padding: 0.1rem 0.4rem;
+        border-radius: 3px;
+        font-size: 0.85rem;
+    }
+
+    /* ====== 链接 ====== */
+    a {
+        color: var(--accent);
+        text-decoration: none;
+        word-break: break-all;
+    }
+    a:hover { text-decoration: underline; }
+
+    .link-list {
+        list-style: none;
+        padding: 0;
+    }
+    .link-list li {
+        padding: 0.55rem 0;
+        border-bottom: 1px solid rgba(48,54,61,0.4);
+    }
+    .link-list li:last-child { border-bottom: none; }
+    .link-list .desc {
+        display: block;
+        font-size: 0.82rem;
+        color: var(--text2);
+        margin-top: 0.15rem;
+    }
+    .link-list .tag {
+        display: inline-block;
+        font-size: 0.7rem;
+        padding: 0.1rem 0.45rem;
+        border-radius: 10px;
+        margin-right: 0.3rem;
+        font-weight: 600;
+    }
+    .tag.required { background: rgba(247,129,102,0.15); color: var(--accent2); }
+    .tag.recommend { background: rgba(63,185,80,0.12); color: var(--green); }
+    .tag.caution { background: rgba(210,153,29,0.12); color: var(--yellow); }
+
+    /* ====== 代码块 ====== */
+    pre {
+        background: #0d1117;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 1rem;
+        overflow-x: auto;
+        font-size: 0.82rem;
+        line-height: 1.6;
+    }
+
+    pre code { background: none; }
+
+    /* ====== 搜索 ====== */
+    .search-box {
+        width: 100%;
+        padding: 0.7rem 1rem;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--text);
+        font-size: 0.95rem;
+        margin-bottom: 1.5rem;
+        outline: none;
+        transition: border-color 0.2s;
+    }
+    .search-box:focus { border-color: var(--accent); }
+
+    .highlight { background: rgba(210,153,29,0.3); }
+
+    @media (max-width: 860px) {
+        .sidebar { display: none; }
+        .main { margin-left: 0; padding: 1.5rem; }
+    }
+</style>
+</head>
+<body>
+
+<!-- ========== 侧边栏 ========== -->
+<aside class="sidebar">
+    <h2>📖 ComfyUI 手册</h2>
+    <nav>
+        <a href="#shortcuts">⌨️ 快捷键备忘</a>
+        <a href="#env">⚙️ 环境配置</a>
+        <a href="#troubleshooting">🔧 常见问题解决</a>
+        <a href="#install">📦 安装指南</a>
+        <a href="#plugins">🧩 插件列表</a>
+        <a href="#plugins-prompt" class="sub">提示词类</a>
+        <a href="#plugins-tools" class="sub">工具类</a>
+        <a href="#plugins-video" class="sub">视频/音频类</a>
+        <a href="#plugins-image" class="sub">图像处理类</a>
+        <a href="#plugins-api" class="sub">API类</a>
+        <a href="#plugins-other" class="sub">其他节点</a>
+    </nav>
+</aside>
+
+<!-- ========== 主内容 ========== -->
+<main class="main">
+
+    <h1>ComfyUI 整合包常见问题与插件手册</h1>
+    <p class="subtitle">解决插件安装、依赖冲突、环境配置等常见问题 · 插件链接均可点击直达GitHub</p>
+
+    <input type="text" class="search-box" id="search" placeholder="🔍 搜索插件名称、关键词...">
+
+    <!-- ========== 快捷键 ========== -->
+    <section id="shortcuts">
+    <h2>⌨️ 快捷键备忘</h2>
+    <table>
+        <tr><th>快捷键</th><th>功能</th></tr>
+        <tr><td><span class="kbd">W</span></td><td>打开遮罩编辑器</td></tr>
+        <tr><td><span class="kbd">Ctrl+Q</span></td><td>快捷菜单</td></tr>
+        <tr><td><span class="kbd">Q</span></td><td>快捷菜单收藏键</td></tr>
+        <tr><td><span class="kbd">A</span></td><td>忽略启用节点</td></tr>
+        <tr><td><span class="kbd">D</span></td><td>运行当前节点</td></tr>
+        <tr><td><span class="kbd">Ctrl+D</span> / <span class="kbd">Ctrl+Enter</span></td><td>运行工作流</td></tr>
+        <tr><td><span class="kbd">E</span></td><td>展开/折叠节点</td></tr>
+        <tr><td><span class="kbd">R</span></td><td>调整选中节点大小</td></tr>
+        <tr><td><span class="kbd">Ctrl+O</span></td><td>上传工作流</td></tr>
+    </table>
+    </section>
+
+    <!-- ========== 环境配置 ========== -->
+    <section id="env">
+    <h2>⚙️ 环境配置</h2>
+
+    <h3>Git 代理配置</h3>
+    <div class="card info">
+        <p>因为要从 GitHub 下载安装，需要开启代理。Win+R → 输入 <code>cmd</code>：</p>
+        <pre><code>git config --global http.proxy http://127.0.0.1:你的端口
+git config --global https.proxy http://127.0.0.1:10808</code></pre>
+        <p style="margin-top:0.8rem">配置好后打开代理软件，安装插件就会走代理。</p>
+        <p style="margin-top:0.3rem"><strong>取消代理：</strong></p>
+        <pre><code>git config --global --unset http.proxy
+git config --global --unset https.proxy</code></pre>
+    </div>
+
+    <h3>API 代理配置</h3>
+    <div class="card tip">
+        <p>在启动器 <code>.bat</code> 文件中添加：</p>
+        <pre><code>set HTTP_PROXY=http://127.0.0.1:10808
+set HTTPS_PROXY=http://127.0.0.1:10808</code></pre>
+        <p style="margin-top:0.3rem;color:var(--text2)">端口号要与代理软件里的端口一致</p>
+    </div>
+
+    <h3>端口占用问题</h3>
+    <div class="card warn">
+        <p>查看端口可用：</p>
+        <pre><code>netsh interface ipv4 show excludedportrange protocol=tcp</code></pre>
+        <p>只需在启动命令 <code>.bat</code> 后面加上 <code>--port 8288</code> 即可更换端口。</p>
+        <p style="margin-top:0.5rem">关闭 VBS 可减少 GPU/CPU 占用，关闭 Hyper-V 可减少端口占用。</p>
+    </div>
+    </section>
+
+    <!-- ========== 常见问题解决 ========== -->
+    <section id="troubleshooting">
+    <h2>🔧 常见问题解决</h2>
+
+    <div class="card warn">
+        <h3 style="margin-top:0">工作流无法保存 / 提示特殊符号</h3>
+        <p>手打工作流名称，或先导出到电脑再拖进 ComfyUI。</p>
+    </div>
+
+    <div class="card warn">
+        <h3 style="margin-top:0">节点安装失败</h3>
+        <ul>
+            <li>确保先<strong>完全关闭</strong> ComfyUI 所有程序后再安装节点链接</li>
+            <li>没把握的节点先<strong>开启救援模式</strong>再安装</li>
+            <li>安装完成后必须<strong>鼠标右键 → 重启 ComfyUI</strong>（不是刷新网页）</li>
+            <li>安装不成功可到管理器里<strong>修复或更新节点</strong>，重新检索依赖</li>
+        </ul>
+    </div>
+
+    <div class="card warn">
+        <h3 style="margin-top:0">节点红框</h3>
+        <ul>
+            <li>不同整合包遗留工作流导致：关闭所有工作流后再重新打开</li>
+            <li>找不到节点则根据名称去 <a href="https://github.com" target="_blank">GitHub</a> 搜索</li>
+            <li>第三方启动器里的插件名称不一定正确，在管理器里查找缺失插件后复制 GitHub 安装代码安装</li>
+        </ul>
+    </div>
+
+    <div class="card warn">
+        <h3 style="margin-top:0">管理器旧版备份报错</h3>
+        <p>删除以下路径的文件夹：</p>
+        <pre><code>I:\ComfyUI_windows_portable-G312\ComfyUI\user\__manager\.legacy-manager-backup</code></pre>
+    </div>
+
+    <div class="card info">
+        <h3 style="margin-top:0">K采样器 bate57 调度器</h3>
+        <p>将 <code>RES4LYF</code> 文件夹放到 <code>custom_nodes</code> 里，调度器选 <strong>simple</strong> 和 <strong>bate57</strong>。</p>
+    </div>
+
+    <div class="card info">
+        <h3 style="margin-top:0">K采样器无法运行</h3>
+        <p>卸载 <code>xformers</code>：TE启动器 → ComfyUI维护 → 查找 xformers → 删除。</p>
+    </div>
+
+    <div class="card info">
+        <h3 style="margin-top:0">桥接预览图像节点无法打开遮罩</h3>
+        <p>将 <code>comfyui_frontend_package</code> 版本设为 <code>1.37.2</code> / <code>1.32.10</code> 或最新版。</p>
+    </div>
+
+    <div class="card info">
+        <h3 style="margin-top:0">抱脸网(huggingface)找不到模型</h3>
+        <p>用 <strong>Microsoft Edge</strong> 直接联网搜模型名称，第一个就是抱脸网地址。<strong>不要在抱脸网上搜索。</strong></p>
+    </div>
+    </section>
+
+    <!-- ========== 安装指南 ========== -->
+    <section id="install">
+    <h2>📦 安装指南</h2>
+
+    <h3>QwenImageI2L 节点安装</h3>
+    <div class="card info">
+        <p><strong>1) 安装节点：</strong></p>
+        <pre><code>cd ComfyUI/custom_nodes
+git clone https://github.com/HM-RunningHub/ComfyUI_RH_QwenImageI2L.git
+cd ComfyUI/custom_nodes/ComfyUI_RH_QwenImageI2L
+pip install -r requirements.txt</code></pre>
+        <p style="margin-top:0.8rem"><strong>2) 安装 DiffSynth-Studio（必需）：</strong></p>
+        <pre><code>git clone https://github.com/modelscope/DiffSynth-Studio.git
+cd DiffSynth-Studio
+pip install -e .</code></pre>
+        <p>注意：将 DiffSynth-Studio 克隆到本地后，将里面的 <code>diffsynth</code> 文件夹放到：</p>
+        <pre><code>你的整合包\python_embeded\Lib\site-packages
+你的整合包\python\Lib\site-packages</code></pre>
+        <p style="margin-top:0.8rem"><strong>3) 模型自动下载结构：</strong></p>
+        <pre><code>ComfyUI/models/
+├─ DiffSynth-Studio/
+│  ├─ General-Image-Encoders/
+│  │  ├─ SigLIP2-G384/model.safetensors
+│  │  └─ DINOv3-7B/model.safetensors
+│  └─ Qwen-Image-i2L/
+│     ├─ Qwen-Image-i2L-Style.safetensors
+│     ├─ Qwen-Image-i2L-Coarse.safetensors
+│     ├─ Qwen-Image-i2L-Fine.safetensors
+│     └─ Qwen-Image-i2L-Bias.safetensors
+└─ Qwen/
+   ├─ Qwen-Image/
+   │  └─ text_encoder/model*.safetensors
+   └─ Qwen-Image-Edit/
+      └─ processor/</code></pre>
+    </div>
+
+    <h3>controlnet_aux 模型目录</h3>
+    <div class="card tip">
+        <pre><code>I:\ComfyUI_windows_portable-G312\ComfyUI\custom_nodes\comfyui_controlnet_aux\ckpts</code></pre>
+        <p>该节点目录会自动下载模型。</p>
+    </div>
+    </section>
+
+    <!-- ========== 插件列表 ========== -->
+    <section id="plugins">
+    <h2>🧩 插件列表</h2>
+    <p style="color:var(--text2)">点击链接可直达 GitHub 仓库 · <span class="tag required">必装</span> 标记为必需插件</p>
+    </section>
+
+    <!-- 提示词类 -->
+    <section id="plugins-prompt">
+    <h3>💬 提示词 / 反推类</h3>
+    <ul class="link-list">
+        <li>
+            <a href="https://github.com/AJbeckliy/SynVow-prompt.git" target="_blank">SynVow-prompt</a> <span class="tag required">必装</span>
+            <span class="desc">详情页提示词生成器</span>
+        </li>
+        <li>
+            <a href="https://github.com/cardenluo/ComfyUI-Apt_Preset.git" target="_blank">ComfyUI-Apt_Preset</a>
+            <span class="desc">图片批量加载管理器</span>
+        </li>
+        <li>
+            <a href="https://github.com/ophisqq/ComfyUI-IAI666-BatchLoadImages.git" target="_blank">ComfyUI-IAI666-BatchLoadImages</a> <span class="tag caution">不安装依赖</span>
+            <span class="desc">图片批量加载（不要安装依赖）</span>
+        </li>
+        <li>
+            <a href="https://github.com/yawiii/comfyui_prompt_assistant.git" target="_blank">comfyui_prompt_assistant</a>
+            <span class="desc">提示词小助手：翻译、润色、API</span>
+        </li>
+        <li>
+            <a href="https://github.com/Dontdrunk/ComfyUI-DD-Translation.git" target="_blank">ComfyUI-DD-Translation</a>
+            <span class="desc">翻译节点</span>
+        </li>
+        <li>
+            <a href="https://github.com/tiaoyes/ComfyUI-LTX-Prompt-TY.git" target="_blank">ComfyUI-LTX-Prompt-TY</a>
+            <span class="desc">反推插件 - 跳爷</span>
+        </li>
+        <li>
+            <a href="https://github.com/densonsasha/comfyUI-qwen3_5-llama-TE.git" target="_blank">comfyUI-qwen3_5-llama-TE</a>
+            <span class="desc">反推节点</span>
+        </li>
+        <li>
+            <a href="https://github.com/ComfyuiGY/ComfyUI-qwen3_5-llama-TE.git" target="_blank">ComfyUI-qwen3_5-llama-TE</a>
+            <span class="desc">反推节点</span>
+        </li>
+        <li>
+            <a href="https://github.com/otsluo/comfyui-xnantool.git" target="_blank">comfyui-xnantool</a> <span class="tag caution">直接下载文件，不要git</span>
+            <span class="desc">魔搭API 反推</span>
+        </li>
+        <li>
+            <a href="https://github.com/promptlo/ComfyUI-Gemma4-GGUF.git" target="_blank">ComfyUI-Gemma4-GGUF</a>
+            <span class="desc">Gemma4 反推</span>
+        </li>
+        <li>
+            <a href="https://github.com/1038lab/ComfyUI-QwenVL.git" target="_blank">ComfyUI-QwenVL</a>
+            <span class="desc">千问 反推</span>
+        </li>
+        <li>
+            <a href="https://github.com/luori668/ComfyUI-luori-ZImage.git" target="_blank">ComfyUI-luori-ZImage</a>
+            <span class="desc">提示词节点</span>
+        </li>
+        <li>
+            <a href="https://github.com/kijai/ComfyUI-PromptRelay.git" target="_blank">ComfyUI-PromptRelay</a>
+            <span class="desc">提示词队列</span>
+        </li>
+        <li>
+            <a href="https://github.com/T8mars/comfyui-gpt-image2-prompt-T8.git" target="_blank">comfyui-gpt-image2-prompt-T8</a>
+            <span class="desc">T8 提示词</span>
+        </li>
+        <li>
+            <a href="https://github.com/EvoLinkAI/awesome-gpt-image-2-prompts.git" target="_blank">awesome-gpt-image-2-prompts</a> <span class="tag caution">不能git安装</span>
+            <span class="desc">提示词库</span>
+        </li>
+        <li>
+            <a href="https://github.com/yuangudacihua/ComfyUI-IAI666-Tools.git" target="_blank">ComfyUI-IAI666-Tools</a>
+            <span class="desc">批量提示词</span>
+        </li>
+        <li>
+            <a href="https://github.com/WhatDreamsCost/WhatDreamsCost-ComfyUI.git" target="_blank">WhatDreamsCost-ComfyUI</a>
+            <span class="desc">分镜头图片+提示词</span>
+        </li>
+        <li>
+            <a href="https://github.com/yiwangsimple/florence_dw.git" target="_blank">florence_dw</a> <span class="tag warn">需修改 Florence.py</span>
+            <span class="desc">本地反推（需修改插件内 Florence.py 内容）</span>
+        </li>
+        <li>
+            <a href="https://github.com/EvilBT/ComfyUI_SLK_joy_caption_two.git" target="_blank">ComfyUI_SLK_joy_caption_two</a>
+            <span class="desc">本地反推</span>
+        </li>
+        <li>
+            <a href="https://github.com/kijai/ComfyUI-Florence2.git" target="_blank">ComfyUI-Florence2</a>
+            <span class="desc">Florence2 反推</span>
+        </li>
+    </ul>
+    </section>
+
+    <!-- 工具类 -->
+    <section id="plugins-tools">
+    <h3>🛠️ 工具 / 效率类</h3>
+    <ul class="link-list">
+        <li>
+            <a href="https://github.com/ltdrdata/was-node-suite-comfyui.git" target="_blank">was-node-suite-comfyui</a>
+            <span class="desc">WAS 节点套件（基础工具集）</span>
+        </li>
+        <li>
+            <a href="https://github.com/rgthree/rgthree-comfy.git" target="_blank">rgthree-comfy</a> <span class="tag recommend">推荐升级</span>
+            <span class="desc">删除后重新安装，在管理器里直接升级</span>
+        </li>
+        <li>
+            <a href="https://github.com/jags111/efficiency-nodes-comfyui.git" target="_blank">efficiency-nodes-comfyui</a>
+            <span class="desc">提升效率节点</span>
+        </li>
+        <li>
+            <a href="https://github.com/chrisgoringe/cg-use-everywhere.git" target="_blank">cg-use-everywhere</a>
+            <span class="desc">全局输入节点（一个工作流里只能有一个）</span>
+        </li>
+        <li>
+            <a href="https://github.com/niknah/quick-connections.git" target="_blank">quick-connections</a>
+            <span class="desc">电路板链接</span>
+        </li>
+        <li>
+            <a href="https://github.com/syq890610-crypto/Comfyui-Mk-tools.git" target="_blank">Comfyui-Mk-tools</a>
+            <span class="desc">使用工具箱：改变线条颜色等</span>
+        </li>
+        <li>
+            <a href="https://github.com/crystian/ComfyUI-Crystools.git" target="_blank">ComfyUI-Crystools</a>
+            <span class="desc">GPU/CPU 使用量监控等</span>
+        </li>
+        <li>
+            <a href="https://github.com/jtydhr88/ComfyUI-Workflow-Encrypt.git" target="_blank">ComfyUI-Workflow-Encrypt</a>
+            <span class="desc">工作流加密</span>
+        </li>
+        <li>
+            <a href="https://github.com/lrzjason/ComfyUI-LoaderUtils.git" target="_blank">ComfyUI-LoaderUtils</a>
+            <span class="desc">加载器工具</span>
+        </li>
+        <li>
+            <a href="https://github.com/zhangp365/ComfyUI-utils-nodes.git" target="_blank">ComfyUI-utils-nodes</a> <span class="tag caution">务必开救援模式</span>
+            <span class="desc">该节点极易造成整合包环境破坏</span>
+        </li>
+        <li>
+            <a href="https://github.com/PozzettiAndrea/ComfyUI-GeometryPack.git" target="_blank">ComfyUI-GeometryPack</a> <span class="tag recommend">可修复</span>
+        </li>
+        <li>
+            <a href="https://github.com/lrzjason/Comfyui-LatentUtils.git" target="_blank">Comfyui-LatentUtils</a> <span class="tag recommend">可修复</span>
+        </li>
+        <li>
+            <a href="https://github.com/kijai/ComfyUI-KJNodes.git" target="_blank">ComfyUI-KJNodes</a> <span class="tag recommend">可修复</span>
+        </li>
+        <li>
+            <a href="https://github.com/Laolilzp/ComfyUI-LaoLi-lineup.git" target="_blank">ComfyUI-LaoLi-lineup</a>
+            <span class="desc">老李节点</span>
+        </li>
+        <li>
+            <a href="https://github.com/11dogzi/CYBERPUNK-STYLE-DIY.git" target="_blank">CYBERPUNK-STYLE-DIY</a>
+            <span class="desc">赛博朋克风格DIY</span>
+        </li>
+        <li>
+            <a href="https://github.com/Windecay/ComfyUI-ReservedVRAM.git" target="_blank">ComfyUI-ReservedVRAM</a>
+            <span class="desc">预留VRAM</span>
+        </li>
+        <li>
+            <a href="https://github.com/evanspearman/ComfyMath.git" target="_blank">ComfyMath</a>
+            <span class="desc">数学节点</span>
+        </li>
+        <li>
+            <a href="https://github.com/balu112121/ComfyUI_EasySize.git" target="_blank">ComfyUI_EasySize</a>
+            <span class="desc">尺寸计算</span>
+        </li>
+        <li>
+            <a href="https://github.com/Derfuu/Derfuu_ComfyUI_ModdedNodes.git" target="_blank">Derfuu_ComfyUI_ModdedNodes</a>
+            <span class="desc">数学与调节节点</span>
+        </li>
+        <li>
+            <a href="https://github.com/prinzer/ComfyUI-PZ-EasyUse.git" target="_blank">ComfyUI-PZ-EasyUse</a>
+            <span class="desc">PZ简易使用节点</span>
+        </li>
+        <li>
+            <a href="https://github.com/dseditor/ComfyUI-ListHelper.git" target="_blank">ComfyUI-ListHelper</a>
+            <span class="desc">列表辅助</span>
+        </li>
+        <li>
+            <a href="https://github.com/JPS-GER/ComfyUI_JPS-Nodes.git" target="_blank">ComfyUI_JPS-Nodes</a>
+            <span class="desc">JPS 工具集</span>
+        </li>
+        <li>
+            <a href="https://github.com/1hew/ComfyUI-1hewNodes.git" target="_blank">ComfyUI-1hewNodes</a>
+        </li>
+        <li>
+            <a href="https://github.com/LaoMaoBoss/ComfyUI-WBLESS.git" target="_blank">ComfyUI-WBLESS</a>
+        </li>
+        <li>
+            <a href="https://github.com/ComfyAssets/ComfyUI-KikoTools.git" target="_blank">ComfyUI-KikoTools</a>
+        </li>
+        <li>
+            <a href="https://github.com/lihaoyun6/ComfyUI-lhyNodes.git" target="_blank">ComfyUI-lhyNodes</a>
+        </li>
+        <li>
+            <a href="https://github.com/shiimizu/ComfyUI_smZNodes.git" target="_blank">ComfyUI_smZNodes</a> <span class="tag caution">注意冲突</span>
+            <span class="desc">自定义采样器。使用LTX 2.3必须禁用 smZNodes.py（改名即可），分辨率设为8的倍数</span>
+        </li>
+        <li>
+            <a href="https://github.com/StableDiffusionVN/SDVN_Comfy_node.git" target="_blank">SDVN_Comfy_node</a>
+        </li>
+        <li>
+            <a href="https://github.com/hay86/ComfyUI_AceNodes.git" target="_blank">ComfyUI_AceNodes</a>
+        </li>
+        <li>
+            <a href="https://github.com/MeeeyoAI/ComfyUI_StringOps.git" target="_blank">ComfyUI_StringOps</a>
+            <span class="desc">字符串操作</span>
+        </li>
+        <li>
+            <a href="https://github.com/theUpsider/ComfyUI-Logic.git" target="_blank">ComfyUI-Logic</a>
+            <span class="desc">逻辑节点</span>
+        </li>
+        <li>
+            <a href="https://github.com/heshengtao/comfyui_LLM_party.git" target="_blank">comfyui_LLM_party</a> <span class="tag caution">与torchcodec冲突</span>
+            <span class="desc">LLM派对。与torchcodec冲突，删除即可。torchcodec 0.8.1 可兼容</span>
+        </li>
+        <li>
+            <a href="https://github.com/ChangeTheConstants/SeedVarianceEnhancer.git" target="_blank">SeedVarianceEnhancer</a>
+            <span class="desc">种子变异增强器</span>
+        </li>
+        <li>
+            <a href="https://github.com/erosDiffusion/ComfyUI-EulerDiscreteScheduler.git" target="_blank">ComfyUI-EulerDiscreteScheduler</a>
+        </li>
+        <li>
+            <a href="https://github.com/erosDiffusion/ComfyUI-enricos-nodes.git" target="_blank">ComfyUI-enricos-nodes</a>
+        </li>
+        <li>
+            <a href="https://github.com/lrzjason/Comfyui-In-Context-Lora-Utils.git" target="_blank">Comfyui-In-Context-Lora-Utils</a>
+        </li>
+    </ul>
+    </section>
+
+    <!-- 视频/音频类 -->
+    <section id="plugins-video">
+    <h3>🎬 视频 / 音频类</h3>
+    <ul class="link-list">
+        <li>
+            <a href="https://github.com/naxci1/ComfyUI-FlashVSR_Stable.git" target="_blank">ComfyUI-FlashVSR_Stable</a>
+            <span class="desc">FlashVSR 稳定版</span>
+        </li>
+        <li>
+            <a href="https://github.com/lihaoyun6/ComfyUI-FlashVSR_Ultra_Fast.git" target="_blank">ComfyUI-FlashVSR_Ultra_Fast</a>
+            <span class="desc">FlashVSR 极速版</span>
+        </li>
+        <li>
+            <a href="https://github.com/kijai/ComfyUI-WanAnimatePreprocess.git" target="_blank">ComfyUI-WanAnimatePreprocess</a>
+            <span class="desc">自动下载模型到 models\detection</span>
+        </li>
+        <li>
+            <a href="https://github.com/wuwukaka/ComfyUI-WanAnimatePlus.git" target="_blank">ComfyUI-WanAnimatePlus</a>
+            <span class="desc">Wuwu独立版WanAnimatePlus</span>
+        </li>
+        <li>
+            <a href="https://github.com/Lightricks/ComfyUI-LTXVideo.git" target="_blank">ComfyUI-LTXVideo</a>
+            <span class="desc">LTX 视频模型</span>
+        </li>
+        <li>
+            <a href="https://github.com/welltop-cn/ComfyUI-TeaCache.git" target="_blank">ComfyUI-TeaCache</a>
+            <span class="desc">官方收录，搜索：easy Cache 节点</span>
+        </li>
+        <li>
+            <a href="https://github.com/FX-FeiHou/ComfyUI-WanVideoWrapper.git" target="_blank">ComfyUI-WanVideoWrapper</a>
+            <span class="desc">肥猴-分段队列。KJ节点升级后也需升级此节点</span>
+        </li>
+        <li>
+            <a href="https://github.com/wuwukaka/ComfyUI-WanVideoWrapper.git" target="_blank">ComfyUI-WanVideoWrapper (Wuwu)</a>
+            <span class="desc">Wuwu版-重新添加分段队列节点</span>
+        </li>
+        <li>
+            <a href="https://github.com/FX-FeiHou/Comfyui-Segment-Queue-Runner.git" target="_blank">Comfyui-Segment-Queue-Runner</a>
+            <span class="desc">分段队列</span>
+        </li>
+        <li>
+            <a href="https://github.com/Derryyyyyy/ComfyUI-DNode.git" target="_blank">ComfyUI-DNode</a>
+            <span class="desc">模拟平滑手持相机抖动（利萨茹曲线）</span>
+        </li>
+        <li>
+            <a href="https://github.com/princepainter/ComfyUI-PainterVideoCombine.git" target="_blank">ComfyUI-PainterVideoCombine</a>
+            <span class="desc">视频合成</span>
+        </li>
+        <li>
+            <a href="https://github.com/XXBuHuo/ComfyUI-XXBuHuo-Plugin.git" target="_blank">ComfyUI-XXBuHuo-Plugin</a>
+            <span class="desc">LTX消除字幕</span>
+        </li>
+        <li>
+            <a href="https://github.com/AJbeckliy/ComfyUI-MatAnyone2.git" target="_blank">ComfyUI-MatAnyone2</a>
+            <span class="desc">视频抠图</span>
+        </li>
+        <li>
+            <a href="https://github.com/FuouM/ComfyUI-MatAnyone.git" target="_blank">ComfyUI-MatAnyone</a>
+            <span class="desc">视频抠图</span>
+        </li>
+        <li>
+            <a href="https://github.com/lihaoyun6/ComfyUI-SecNodes_Ultra_Fast.git" target="_blank">ComfyUI-SecNodes_Ultra_Fast</a>
+        </li>
+        <li>
+            <a href="https://github.com/Nourepide/ComfyUI-Allor.git" target="_blank">ComfyUI-Allor</a>
+        </li>
+        <li><a href="https://github.com/copyangle/SS_tools.git" target="_blank">SS_tools</a> <span class="desc">moviepy: 1.0.3→2.2.1</span></li>
+        <li>
+            <a href="https://github.com/sh570655308/ComfyUI-TopazVideoAI.git" target="_blank">ComfyUI-TopazVideoAI</a>
+            <span class="desc">Topaz Video AI 集成</span>
+        </li>
+        <li>
+            <a href="https://github.com/Comfy-Org/Nvidia_RTX_Nodes_ComfyUI.git" target="_blank">Nvidia_RTX_Nodes_ComfyUI</a>
+            <span class="desc">英伟达RTX视频超分辨率放大节点</span>
+        </li>
+        <li>
+            <a href="https://github.com/piscesbody/ComfyUI-Upscale-CUDAspeed.git" target="_blank">ComfyUI-Upscale-CUDAspeed</a>
+            <span class="desc">视频和图像放大</span>
+        </li>
+        <li>
+            <a href="https://github.com/Work-Fisher/ComfyUI-Novel-Director.git" target="_blank">ComfyUI-Novel-Director</a>
+            <span class="desc">AI短剧/有声小说/动态漫自动化：LLM JSON脚本→分镜→角色→语音→视频合成</span>
+        </li>
+        <li>
+            <a href="https://github.com/kijai/ComfyUI-MelBandRoFormer.git" target="_blank">ComfyUI-MelBandRoFormer</a>
+            <span class="desc">音频处理</span>
+        </li>
+        <li>
+            <a href="https://github.com/ALIoneTreE1119/ComfyUI-DualAudioProcessor.git" target="_blank">ComfyUI-DualAudioProcessor</a>
+            <span class="desc">多人音频处理节点</span>
+        </li>
+        <li>
+            <a href="https://github.com/huixingyun/ComfyUI-SoundFlow.git" target="_blank">ComfyUI-SoundFlow</a>
+            <span class="desc">音效流</span>
+        </li>
+        <li>
+            <a href="https://github.com/HM-RunningHub/ComfyUI_RH_SoulX-Singer.git" target="_blank">ComfyUI_RH_SoulX-Singer</a>
+            <span class="desc">SoulX歌手</span>
+        </li>
+    </ul>
+    </section>
+
+    <!-- 图像处理类 -->
+    <section id="plugins-image">
+    <h3>🖼️ 图像处理类</h3>
+    <ul class="link-list">
+        <li>
+            <a href="https://github.com/chflame163/ComfyUI_LayerStyle.git" target="_blank">ComfyUI_LayerStyle</a>
+            <span class="desc">图层样式</span>
+        </li>
+        <li>
+            <a href="https://github.com/1038lab/ComfyUI-RMBG.git" target="_blank">ComfyUI-RMBG</a>
+            <span class="desc">背景去除</span>
+        </li>
+        <li>
+            <a href="https://github.com/lldacing/ComfyUI_BiRefNet_ll.git" target="_blank">ComfyUI_BiRefNet_ll</a>
+            <span class="desc">BiRefNet 抠图</span>
+        </li>
+        <li>
+            <a href="https://github.com/MoonHugo/ComfyUI-BiRefNet-Hugo.git" target="_blank">ComfyUI-BiRefNet-Hugo</a>
+            <span class="desc">BiRefNet Hugo版</span>
+        </li>
+        <li>
+            <a href="https://github.com/viperyl/ComfyUI-BiRefNet.git" target="_blank">ComfyUI-BiRefNet</a>
+            <span class="desc">BiRefNet 旧版</span>
+        </li>
+        <li>
+            <a href="https://github.com/iacoposk8/ComfyUI-Fooocus-Inpaint-Wrapper.git" target="_blank">ComfyUI-Fooocus-Inpaint-Wrapper</a>
+            <span class="desc">Fooocus 重绘</span>
+        </li>
+        <li>
+            <a href="https://github.com/lquesada/ComfyUI-Inpaint-CropAndStitch.git" target="_blank">ComfyUI-Inpaint-CropAndStitch</a>
+            <span class="desc">裁剪拼接重绘</span>
+        </li>
+        <li>
+            <a href="https://github.com/nullquant/ComfyUI-BrushNet.git" target="_blank">ComfyUI-BrushNet</a> <span class="tag caution">可能冲突</span>
+            <span class="desc">安装会导致SeedVR2红框，需将accelerate升级到1.12.0</span>
+        </li>
+        <li>
+            <a href="https://github.com/TencentARC/BrushNet.git" target="_blank">BrushNet (TencentARC)</a>
+        </li>
+        <li>
+            <a href="https://github.com/kijai/ComfyUI-BrushNet-Wrapper.git" target="_blank">ComfyUI-BrushNet-Wrapper</a>
+        </li>
+        <li>
+            <a href="https://github.com/PowerHouseMan/ComfyUI-AdvancedLivePortrait.git" target="_blank">ComfyUI-AdvancedLivePortrait</a>
+            <span class="desc">脸部细节调整：眼睛、眉毛、嘴巴等</span>
+        </li>
+        <li>
+            <a href="https://github.com/Gourieff/ComfyUI-ReActor.git" target="_blank">ComfyUI-ReActor</a>
+            <span class="desc">换脸节点（模型文件很多）</span>
+        </li>
+        <li>
+            <a href="https://github.com/yolain/ComfyUI-Easy-Sam3.git" target="_blank">ComfyUI-Easy-Sam3</a>
+            <span class="desc">SAM3 分割</span>
+        </li>
+        <li>
+            <a href="https://github.com/facebookresearch/sam3.git" target="_blank">sam3</a>
+            <span class="desc">Meta SAM3</span>
+        </li>
+        <li>
+            <a href="https://github.com/vrgamegirl19/comfyui-vrgamedevgirl.git" target="_blank">comfyui-vrgamedevgirl</a>
+            <span class="desc">锐化节点</span>
+        </li>
+        <li>
+            <a href="https://github.com/AIFSH/HivisionIDPhotos-ComfyUI.git" target="_blank">HivisionIDPhotos-ComfyUI</a>
+            <span class="desc">加水印</span>
+        </li>
+        <li>
+            <a href="https://github.com/mingsky-ai/ComfyUI-MingNodes.git" target="_blank">ComfyUI-MingNodes</a>
+            <span class="desc">水印+调色</span>
+        </li>
+        <li>
+            <a href="https://github.com/HAIGC/Comfyui-HAIGC-PSD.git" target="_blank">Comfyui-HAIGC-PSD</a>
+            <span class="desc">PSD文件处理</span>
+        </li>
+        <li>
+            <a href="https://github.com/tiaoyes/ComfyUI-ImageGrid-TY.git" target="_blank">ComfyUI-ImageGrid-TY</a>
+            <span class="desc">图片网格 - 跳爷</span>
+        </li>
+        <li>
+            <a href="https://github.com/grmchn/ComfyUI-ProportionChanger.git" target="_blank">ComfyUI-ProportionChanger</a>
+            <span class="desc">比例调整</span>
+        </li>
+        <li>
+            <a href="https://github.com/wuwukaka/ComfyUI-BodyRatioMapper.git" target="_blank">ComfyUI-BodyRatioMapper</a>
+            <span class="desc">wuwu-动作迁移/姿态图对齐/多人YOLO检测</span>
+        </li>
+        <li>
+            <a href="https://github.com/pixixai/ComfyUI-AlignLayout.git" target="_blank">ComfyUI-AlignLayout</a>
+            <span class="desc">布局对齐</span>
+        </li>
+        <li>
+            <a href="https://github.com/kevinzilin/AnySwitch.git" target="_blank">AnySwitch</a>
+            <span class="desc">带批量处理图片节点</span>
+        </li>
+        <li>
+            <a href="https://github.com/ltdrdata/ComfyUI-Impact-Pack.git" target="_blank">ComfyUI-Impact-Pack</a> <span class="tag caution">安装失败→升级setuptools 69.5.1</span>
+        </li>
+        <li>
+            <a href="https://github.com/judian17/ComfyUI-SDPose-OOD.git" target="_blank">ComfyUI-SDPose-OOD</a> <span class="tag caution">安装失败→升级setuptools 69.5.1</span>
+            <span class="desc">模型路径：models\SDPose_OOD\SDPose-Wholebody</span>
+        </li>
+        <li>
+            <a href="https://github.com/T-S-Liang/SDPose-OOD.git" target="_blank">SDPose-OOD (备选)</a>
+        </li>
+        <li>
+            <a href="https://github.com/judian17/ComfyUI_YOLO_For_Multi_SDPose_Detection.git" target="_blank">ComfyUI_YOLO_For_Multi_SDPose_Detection</a>
+            <span class="desc">姿态图对齐+多人YOLO检测</span>
+        </li>
+        <li>
+            <a href="https://github.com/kijai/ComfyUI-SCAIL-Pose.git" target="_blank">ComfyUI-SCAIL-Pose</a>
+            <span class="desc">姿态检测</span>
+        </li>
+        <li>
+            <a href="https://github.com/DocWorkBox/ComfyUI-OpenPose-Editor-DocKr.git" target="_blank">ComfyUI-OpenPose-Editor-DocKr</a>
+            <span class="desc">OpenPose 编辑器</span>
+        </li>
+        <li>
+            <a href="https://github.com/princepainter/ComfyUI-PainterI2Vadvanced.git" target="_blank">ComfyUI-PainterI2Vadvanced</a>
+        </li>
+        <li>
+            <a href="https://github.com/kaibioinfo/ComfyUI_AdvancedRefluxControl.git" target="_blank">ComfyUI_AdvancedRefluxControl</a>
+        </li>
+    </ul>
+    </section>
+
+    <!-- TTS / 语音类 -->
+    <section>
+    <h3>🗣️ TTS / 语音合成</h3>
+    <ul class="link-list">
+        <li>
+            <a href="https://github.com/HAIGC/Comfyui-HAIGC-QwenTTS.git" target="_blank">Comfyui-HAIGC-QwenTTS</a>
+            <span class="desc">Qwen TTS - 可从其他整合包复制插件文件夹</span>
+        </li>
+        <li>
+            <a href="https://github.com/flybirdxx/ComfyUI-Qwen-TTS.git" target="_blank">ComfyUI-Qwen-TTS</a>
+        </li>
+        <li>
+            <a href="https://github.com/yuvraj108c/ComfyUI-Whisper.git" target="_blank">ComfyUI-Whisper</a>
+            <span class="desc">Whisper 语音识别</span>
+        </li>
+        <li>
+            <a href="https://github.com/DarioFT/ComfyUI-Qwen3-TTS.git" target="_blank">ComfyUI-Qwen3-TTS</a>
+        </li>
+        <li>
+            <a href="https://github.com/AICoderTudou/ComfyUI-TD-Qwen3TTS.git" target="_blank">ComfyUI-TD-Qwen3TTS</a>
+        </li>
+        <li>
+            <a href="https://github.com/Saganaki22/ComfyUI-SoulX-Singer.git" target="_blank">ComfyUI-SoulX-Singer</a> <span class="tag caution">环境不好安装</span>
+        </li>
+        <li>
+            <a href="https://github.com/k2-fsa/OmniVoice.git" target="_blank">OmniVoice</a>
+        </li>
+        <li>
+            <a href="https://github.com/Saganaki22/ComfyUI-OmniVoice-TTS.git" target="_blank">ComfyUI-OmniVoice-TTS</a> <span class="tag caution">装不成功</span>
+        </li>
+        <li>
+            <a href="https://github.com/PGCRT/ComfyUI-OmniVoice_CRT.git" target="_blank">ComfyUI-OmniVoice_CRT</a>
+        </li>
+        <li>
+            <a href="https://github.com/yolain/ComfyUI-Easy-IndexTTS2.git" target="_blank">ComfyUI-Easy-IndexTTS2</a> <span class="tag caution">需升级protobuf到最新</span>
+        </li>
+        <li>
+            <a href="https://github.com/billwuhao/ComfyUI_IndexTTS.git" target="_blank">ComfyUI_IndexTTS</a>
+        </li>
+        <li>
+            <a href="https://github.com/snicolast/ComfyUI-IndexTTS2.git" target="_blank">ComfyUI-IndexTTS2</a>
+        </li>
+        <li>
+            <a href="https://github.com/chenpipi0807/ComfyUI-Index-TTS.git" target="_blank">ComfyUI-Index-TTS</a> <span class="tag caution">升级setuptools 69.5.1 + protobuf 5.29.6</span>
+        </li>
+        <li>
+            <a href="https://github.com/billwuhao/ComfyUI_AudioTools.git" target="_blank">ComfyUI_AudioTools</a>
+        </li>
+        <li>
+            <a href="https://github.com/descriptinc/audiotools.git" target="_blank">audiotools</a>
+        </li>
+        <li>
+            <a href="https://github.com/SesameAILabs/silentcipher.git" target="_blank">silentcipher</a>
+        </li>
+        <li>
+            <a href="https://github.com/shumoLR/Comfyui_SynVow_Qwen3ASR.git" target="_blank">Comfyui_SynVow_Qwen3ASR</a>
+            <span class="desc">肥猴 - 语音识别</span>
+        </li>
+    </ul>
+    </section>
+
+    <!-- API 类 -->
+    <section id="plugins-api">
+    <h3>🌐 API 调用类</h3>
+    <ul class="link-list">
+        <li>
+            <a href="https://github.com/paolaoshi/ComfyUI-dapaoAPI.git" target="_blank">ComfyUI-dapaoAPI</a>
+            <span class="desc">大炮API</span>
+        </li>
+        <li>
+            <a href="https://github.com/paolaoshi/Dapao-Toolbox.git" target="_blank">Dapao-Toolbox</a>
+        </li>
+        <li>
+            <a href="https://github.com/paolaoshi/ComfyUI-Qwen3VL-DP.git" target="_blank">ComfyUI-Qwen3VL-DP</a>
+        </li>
+        <li>
+            <a href="https://github.com/AJbeckliy/SynVow-Comfyui-Nanoapi.git" target="_blank">SynVow-Comfyui-Nanoapi</a>
+        </li>
+        <li>
+            <a href="https://github.com/AJbeckliy/Comfyui_SynVow_api.git" target="_blank">Comfyui_SynVow_api</a>
+            <span class="desc">阿杰 GPT图像生成节点</span>
+        </li>
+        <li>
+            <a href="https://github.com/111496583yzy/comfyui-modelscope-qwen-image.git" target="_blank">comfyui-modelscope-qwen-image</a>
+            <span class="desc">魔塔API节点</span>
+        </li>
+        <li>
+            <a href="https://github.com/HM-RunningHub/ComfyUI_RH_APICall.git" target="_blank">ComfyUI_RH_APICall</a>
+            <span class="desc">RunningHub API调用（需会员）</span>
+        </li>
+        <li>
+            <a href="https://github.com/tusiji232/ComfyUI_HouLai_ToolBox.git" target="_blank">ComfyUI_HouLai_ToolBox</a>
+            <span class="desc">API调用节点（可用，需到API后台下载图片）</span>
+        </li>
+        <li>
+            <a href="https://github.com/hujuying/ComfyUI-ModelScope-API.git" target="_blank">ComfyUI-ModelScope-API</a>
+            <span class="desc">魔塔API</span>
+        </li>
+        <li>
+            <a href="https://github.com/GoogleCloudPlatform/comfyui-google-genmedia-custom-nodes.git" target="_blank">comfyui-google-genmedia-custom-nodes</a>
+            <span class="desc">Google API 节点</span>
+        </li>
+        <li>
+            <a href="https://github.com/ru4ls/ComfyUI_Nano_Banana.git" target="_blank">ComfyUI_Nano_Banana</a>
+            <span class="desc">Google AI Studio（付费）。创建.env文件输入API</span>
+        </li>
+        <li>
+            <a href="https://github.com/xuhongming251/ComfyUI-Jimeng.git" target="_blank">ComfyUI-Jimeng</a>
+            <span class="desc">即梦API</span>
+        </li>
+        <li>
+            <a href="https://github.com/fxai666/fxai-toolkit.git" target="_blank">fxai-toolkit</a>
+            <span class="desc">风希工具箱</span>
+        </li>
+        <li>
+            <a href="https://github.com/siliconflow/KOOK_ImageCompression.git" target="_blank">KOOK_ImageCompression</a>
+            <span class="desc">SiliconFlow 图片压缩</span>
+        </li>
+    </ul>
+    </section>
+
+    <!-- 其他节点 -->
+    <section id="plugins-other">
+    <h3>📋 其他节点</h3>
+    <ul class="link-list">
+        <li>
+            <a href="https://github.com/lrzjason/Comfyui-QwenEditUtils.git" target="_blank">Comfyui-QwenEditUtils</a>
+        </li>
+        <li>
+            <a href="https://github.com/lrzjason/ComfyUI-EditUtils.git" target="_blank">ComfyUI-EditUtils</a>
+        </li>
+        <li>
+            <a href="https://github.com/T8mars/Comfyui-zhenzhen.git" target="_blank">Comfyui-zhenzhen</a> <span class="desc">国内版</span>
+        </li>
+        <li>
+            <a href="https://github.com/zscxjpk/ComfyUI-QZ_plugins.git" target="_blank">ComfyUI-QZ_plugins</a>
+        </li>
+        <li>
+            <a href="https://github.com/niceqwer55555/TT-tools.git" target="_blank">TT-tools</a> <span class="desc">解码器</span>
+        </li>
+        <li>
+            <a href="https://github.com/linyi1111123/TT-tools.git" target="_blank">TT-tools (linyi)</a> <span class="desc">解码器</span>
+        </li>
+        <li>
+            <a href="https://github.com/jtydhr88/ComfyUI-qwenmultiangle.git" target="_blank">ComfyUI-qwenmultiangle</a>
+            <span class="desc">商详-多角度</span>
+        </li>
+        <li>
+            <a href="https://github.com/wallen0322/ComfyUI-qwenmultianglelight.git" target="_blank">ComfyUI-qwenmultianglelight</a>
+            <span class="desc">商详-多角度轻量</span>
+        </li>
+        <li>
+            <a href="https://github.com/jtydhr88/ComfyUI-HY-Motion1.git" target="_blank">ComfyUI-HY-Motion1</a>
+            <span class="desc">商详-运动</span>
+        </li>
+        <li>
+            <a href="https://github.com/lldacing/ComfyUI_PuLID_Flux_ll.git" target="_blank">ComfyUI_PuLID_Flux_ll</a>
+            <span class="desc">PuLID Flux</span>
+        </li>
+        <li>
+            <a href="https://github.com/upseem/comfyui_sunxAI_facetools.git" target="_blank">comfyui_sunxAI_facetools</a>
+            <span class="desc">面部工具（管理器查找缺失插件）</span>
+        </li>
+        <li>
+            <a href="https://github.com/dchatel/comfyui_facetools.git" target="_blank">comfyui_facetools</a>
+        </li>
+        <li>
+            <a href="https://github.com/jamesWalker55/comfyui-various.git" target="_blank">comfyui-various</a>
+        </li>
+        <li>
+            <a href="https://github.com/AICoderTudou/ComfyUI-TDNodes.git" target="_blank">ComfyUI-TDNodes</a>
+        </li>
+        <li>
+            <a href="https://github.com/gseth/ControlAltAI-Nodes.git" target="_blank">ControlAltAI-Nodes</a>
+        </li>
+        <li>
+            <a href="https://github.com/7BEII/Comfyui_PDuse.git" target="_blank">Comfyui_PDuse</a>
+        </li>
+        <li>
+            <a href="https://github.com/LAOGOU-666/Comfyui_LG_Tools.git" target="_blank">Comfyui_LG_Tools</a>
+        </li>
+        <li>
+            <a href="https://github.com/Ryuukeisyou/comfyui_face_parsing.git" target="_blank">comfyui_face_parsing</a>
+            <span class="desc">面部解析</span>
+        </li>
+        <li>
+            <a href="https://github.com/princepainter/Comfyui-PainterVRAM.git" target="_blank">Comfyui-PainterVRAM</a>
+            <span class="desc">开始处理前预留GPU内存，防止OOM崩溃</span>
+        </li>
+        <li>
+            <a href="https://github.com/goohai/Goohaitools-comfyui.git" target="_blank">Goohaitools-comfyui</a>
+        </li>
+        <li>
+            <a href="https://github.com/kijai/ComfyUI-LBMWrapper.git" target="_blank">ComfyUI-LBMWrapper</a>
+        </li>
+        <li>
+            <a href="https://github.com/ApexArtist/comfyui-apex-artist.git" target="_blank">comfyui-apex-artist</a>
+        </li>
+        <li>
+            <a href="https://github.com/benjiyaya/HeartMuLa_ComfyUI.git" target="_blank">HeartMuLa_ComfyUI</a>
+            <span class="desc">下载文件放插件目录。依赖：torchtune、torchao、vector_quantize_pytorch</span>
+        </li>
+        <li>
+            <a href="https://github.com/syq890610-crypto/Comfyui-Mk-tools.git" target="_blank">Comfyui-Mk-tools</a>
+        </li>
+        <li>
+            <a href="https://github.com/AHEKOT/ComfyUI_VNCCS_Utils.git" target="_blank">ComfyUI_VNCCS_Utils</a>
+        </li>
+        <li>
+            <a href="https://github.com/filliptm/ComfyUI_Fill-Nodes.git" target="_blank">ComfyUI_Fill-Nodes</a>
+        </li>
+        <li>
+            <a href="https://github.com/HellerCommaA/ComfyUI-ZImageLatent.git" target="_blank">ComfyUI-ZImageLatent</a>
+        </li>
+        <li>
+            <a href="https://github.com/msola-ht/ComfyUI-GLM4.git" target="_blank">ComfyUI-GLM4</a>
+        </li>
+        <li>
+            <a href="https://github.com/xuhongming251/ComfyUI-InfiniteTalk-MultiImage.git" target="_blank">ComfyUI-InfiniteTalk-MultiImage</a>
+        </li>
+        <li>
+            <a href="https://github.com/zml-w/ComfyUI-ZML-Image.git" target="_blank">ComfyUI-ZML-Image</a>
+        </li>
+        <li>
+            <a href="https://github.com/yfyang007/ComfyUI-RealRestorer.git" target="_blank">ComfyUI-RealRestorer</a>
+            <span class="desc">照片修复（先不装）</span>
+        </li>
+        <li>
+            <a href="https://github.com/lihaoyun6/ComfyUI-llama-cpp_vlm.git" target="_blank">ComfyUI-llama-cpp_vlm</a>
+        </li>
+        <li>
+            <a href="https://github.com/Qo-qiao/ComfyUI-llama-cpp-vlmforQo.git" target="_blank">ComfyUI-llama-cpp-vlmforQo</a>
+        </li>
+    </ul>
+    </section>
+
+    <!-- 混合/特殊类 -->
+    <section>
+    <h3>🔗 集成 / 特殊类</h3>
+    <ul class="link-list">
+        <li>
+            <a href="https://github.com/jtydhr88/comfyui-mixlab-nodes.git" target="_blank">comfyui-mixlab-nodes (柯基)</a>
+            <span class="desc">图片拖入工作流 - 柯基大佬维护版</span>
+        </li>
+        <li>
+            <a href="https://github.com/MixLabPro/comfyui-mixlab-nodes.git" target="_blank">comfyui-mixlab-nodes (MixLabPro)</a> <span class="tag caution">不能装！破坏ComfyUINeo环境</span>
+        </li>
+        <li>
+            <a href="https://github.com/zombieyang/sd-ppp.git" target="_blank">sd-ppp</a>
+            <span class="desc">链接PS。编辑节点名称前加 #01 #02，不要框选节点PS里才会显示</span>
+        </li>
+        <li>
+            <a href="https://github.com/princepainter/ComfyUI-PainterI2Vadvanced.git" target="_blank">ComfyUI-PainterI2Vadvanced</a>
+        </li>
+    </ul>
+    </section>
+
+    <section style="margin-top:3rem; padding-top:2rem; border-top:1px solid var(--border);">
+        <p style="color:var(--text2);font-size:0.85rem;">
+            📝 本手册整理了 ComfyUI 整合包常见问题及插件索引 · 链接均指向 GitHub 仓库 · 如遇链接失效请根据插件名称自行搜索
+        </p>
+    </section>
+
+</main>
+
+<script>
+// 简易搜索
+const search = document.getElementById('search');
+search.addEventListener('input', function() {
+    const term = this.value.toLowerCase();
+    document.querySelectorAll('.link-list li, .card').forEach(el => {
+        if (!term) { el.style.display = ''; return; }
+        const text = el.textContent.toLowerCase();
+        el.style.display = text.includes(term) ? '' : 'none';
+    });
+    // 显示/隐藏空section
+    document.querySelectorAll('.link-list').forEach(ul => {
+        const allHidden = [...ul.children].every(li => li.style.display === 'none');
+        const section = ul.closest('section');
+        if (section) {
+            section.style.display = allHidden && term ? 'none' : '';
+        }
+    });
+});
+
+// 侧边栏高亮当前section
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.sidebar nav a');
+window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+        if (scrollY >= s.offsetTop - 100) current = s.id;
+    });
+    navLinks.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+    });
+});
+</script>
+</body>
+</html>
